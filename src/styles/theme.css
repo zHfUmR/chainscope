@@ -188,11 +188,27 @@ h4 {
   font-size: 11.5px;
 }
 
-.stat-grid {
+.kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 18px;
+}
+
+/* 主图表 + 侧栏：宽屏下 7:4，窄屏自动堆叠 */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1180px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .stat-card {
@@ -529,4 +545,101 @@ h4 {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+
+/* ---------- 链徽标 ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(24, 35, 58, 0.75);
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* ---------- 图表区 ---------- */
+.hero-number {
+  font-size: 30px;
+  font-weight: 760;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, #9fd8ff 0%, #61d6d0 55%, #8bd9a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(97, 214, 208, 0.25));
+}
+
+.hero-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-2);
+  margin-left: 4px;
+  -webkit-text-fill-color: var(--muted-2);
+}
+
+.block-chart {
+  margin: 2px 0 14px;
+  min-height: 76px;
+}
+
+.block-chart.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+
+.kv-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(43, 56, 82, 0.55);
+  font-size: 12px;
+}
+.kv:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.kv-key {
+  color: var(--muted-2);
+}
+.kv-value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 62%;
+}
+
+/* 深色背景下给面板加一点极淡的顶部高光，层次更明显 */
+.panel {
+  position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(120, 169, 255, 0.35), transparent);
+  opacity: 0.7;
+  pointer-events: none;
 }

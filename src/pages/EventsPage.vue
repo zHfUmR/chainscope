@@ -33,7 +33,7 @@ void refreshEvents();
       <div>
         <h1 class="page-title">交易记录</h1>
         <p class="page-desc">
-          按监控地址匹配的链上日志。去重键为 <code>chain:txHash:logIndex</code>，与数据库唯一约束一致。
+          按监控地址匹配的链上日志，同一交易内的日志按索引去重。
         </p>
       </div>
       <div class="row">

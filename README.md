@@ -1,56 +1,47 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" width="88" height="88" alt="ChainScope" />
+
 # ChainScope
 
-EVM 链上地址与事件监控桌面工具（MVP，**只读**）。
+**EVM 链上地址与事件监控 · 桌面客户端**
 
-Tauri 2 + Vue 3 + TypeScript + Rust。当前处于 **R0 工程骨架**阶段：
-前端能调用 Rust、Rust 能跑监听循环、事件能入库并回推到界面；数据源可在
-**Mock（离线）** 与 **Live（真实公共 RPC）** 之间一键切换。
+添加一个地址，它发生的转账与合约事件会实时出现在你的桌面上。
+
+只读 · 本地优先 · 无需注册
+
+[![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
+[![Rust](https://img.shields.io/badge/Rust-1.100-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Vue](https://img.shields.io/badge/Vue-3.5-42B883?logo=vue.js&logoColor=white)](https://vuejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-1f2432)](#)
+[![Status](https://img.shields.io/badge/status-alpha-ffbd75)](#)
+
+</div>
 
 ---
 
-## 1. 需要 Web3 账号吗？不需要
+ChainScope 是一个本地运行的 EVM 链上监控工具。它不做钱包、不签名、不发交易，
+只做一件事：把你关心的地址上发生的事，实时、可读地摆在你面前。
 
-这是本项目最容易误解的一点，先讲清楚：
+## 特性
 
-| 你可能以为需要的 | 实际情况 |
-| --- | --- |
-| 钱包 / 助记词 / 私钥 | **不需要**。只读监控不持有资产控制权，代码里没有任何签名路径 |
-| Gas / 测试币 | **不需要**。不发送交易，只读取已经发生的事件 |
-| Infura / Alchemy / Ankr 的 API Key | **不是必须**。公共 RPC 端点无需注册即可读取 chain_id、区块和日志 |
-| 账号体系 / 登录 | **不需要**。这是本地桌面应用，没有服务端 |
+- **地址监控** — 添加任意 EVM 地址并备注，启停、删除即时生效，同一网络内自动去重。
+- **实时事件流** — 轮询新区块并按区块区间拉取日志，转账方向、金额、区块号实时入库。
+- **趋势视图** — 事件速率与区块高度的实时曲线，悬停可查看任意采样点的数值。
+- **双数据源** — 本地模拟 与 真实 RPC 一键切换；离线、无账号也能完整使用。
+- **本地执行** — 所有数据只在本机内存中流转，不上传、不注册、不采集。
+- **只读边界** — 不生成或存储私钥，不构造交易，代码中不存在签名路径。
 
-链路读的是**公开数据**：任何能发 HTTP 请求的程序都能读到链上区块与日志。
-
-预置的免 Key 端点（实测可用）：
-
-- `https://ethereum-rpc.publicnode.com`（主网）
-- `https://ethereum-sepolia-rpc.publicnode.com`（Sepolia 测试网）
-- `https://base-rpc.publicnode.com`（Base）
-- `https://cloudflare-eth.com`（主网，备用）
-
-> 公共节点有速率限制、可能被限流或临时不可用，**只适合开发与验证**。
-> 需要稳定配额时再换成自建节点或付费服务，届时只改设置页里的 URL。
-
-## 2. 没有网络 / 没有账号也能看到完整界面
-
-项目内建了 `ChainSource` 抽象，`MockSource` 会生成**结构与 `eth_getLogs` 完全一致**的
-日志（同样的 `Transfer` 主题哈希、32 字节 ABI 编码的 from/to/value），因此：
-
-- R0（骨架 + IPC）、R1（地址 CRUD）、R5（界面）可以 **100% 离线** 开发与演示；
-- R3/R4 的游标推进、幂等去重、断线重放逻辑，可以用 Mock 写确定性测试；
-- 唯一需要真实网络的是「证明代码真的连上了链」——即设置页的 **测试连接**
-  （读 `chainId` + 最新区块），零账号成本。
-
-Mock 数据一律带 `source: "mock"` 字段，界面顶部会显示「模拟数据」角标，
-不会把假数据伪装成链上数据。
-
-## 3. 快速开始
+## 快速开始
 
 前置：Rust toolchain、Node.js 18+、macOS 需 Xcode Command Line Tools。
 
 ```bash
+git clone https://github.com/zHfUmR/chainscope.git
+cd chainscope
 npm install
-npm run tauri dev     # 启动桌面应用（首次会编译 Rust 依赖，耗时数分钟）
+npm run tauri dev
 ```
 
 打包：
@@ -59,13 +50,69 @@ npm run tauri dev     # 启动桌面应用（首次会编译 Rust 依赖，耗�
 npm run tauri build
 ```
 
-只调前端（浏览器里没有 Tauri IPC，页面会提示「请用 tauri dev 启动」）：
+## 数据源
 
-```bash
-npm run dev
+| 模式 | 说明 | 依赖 |
+| --- | --- | --- |
+| Mock | 本地生成与 `eth_getLogs` 同构的日志，结果可复现 | 无网络、无账号 |
+| Live | 通过 HTTPS 直连 JSON-RPC 节点读取真实区块与日志 | 一个可访问的 RPC 端点 |
+
+内置的公共端点均为免注册节点：
+
+| 网络 | Chain ID | 端点 |
+| --- | --- | --- |
+| Ethereum Mainnet | 1 | `https://ethereum-rpc.publicnode.com` |
+| Sepolia Testnet | 11155111 | `https://ethereum-sepolia-rpc.publicnode.com` |
+| Base Mainnet | 8453 | `https://base-rpc.publicnode.com` |
+
+在「网络设置」里可以换成任意 HTTP RPC，包括自建节点或付费服务。
+公共节点存在速率限制；采样间隔与单轮区块跨度可在配置中调整。
+
+## 架构
+
+```mermaid
+flowchart LR
+  UI[Vue 3 界面] -->|invoke| CMD[commands<br/>参数校验]
+  CMD --> SVC[services/watch<br/>轮询 · 游标 · 去重]
+  SVC --> SRC{ChainSource}
+  SRC --> MOCK[MockSource<br/>本地生成]
+  SRC --> RPC[RpcSource<br/>JSON-RPC]
+  SVC --> STORE[(InMemoryStore)]
+  SVC -->|emit| UI
 ```
 
-## 4. 验证命令与本次实际结果
+核心是 `ChainSource` 抽象：Mock 与真实节点实现同一组方法，上层业务、命令与界面都不感知数据来源。
+事件以 `{chain_id}:{tx_hash}:{log_index}` 作为幂等键，重复补查不会产生重复记录。
+
+| 层 | 位置 | 职责 |
+| --- | --- | --- |
+| 界面 | `src/` | 页面、组件、状态、IPC 封装 |
+| 命令 | `src-tauri/src/commands/` | 参数校验与转发 |
+| 服务 | `src-tauri/src/services/` | 轮询调度、游标推进、幂等入库、事件推送 |
+| 链交互 | `src-tauri/src/chain/` | 数据源抽象、Mock、JSON-RPC |
+| 存储 | `src-tauri/src/storage/` | 地址与事件仓库 |
+
+更细的说明见 [docs/architecture.md](docs/architecture.md) 与 [docs/data-model.md](docs/data-model.md)。
+
+## 目录结构
+
+```
+chainscope/
+├── src/                      # Vue 3 + TypeScript
+│   ├── components/           # 图表、事件行、指标卡
+│   ├── pages/                # 总览 / 地址 / 事件 / 设置
+│   ├── services/api.ts       # Tauri IPC 封装
+│   ├── stores/appStore.ts    # 状态与动作
+│   └── styles/theme.css
+├── src-tauri/src/            # Rust
+│   ├── chain/  commands/  services/
+│   ├── storage/  models/  errors/
+│   └── state.rs
+├── docs/                     # 架构、数据模型、决策记录
+└── AGENTS.md                 # 协作约定
+```
+
+## 开发
 
 ```bash
 # Rust
@@ -73,84 +120,31 @@ cd src-tauri
 cargo fmt
 cargo check --all-targets
 cargo test                 # 单元测试，不联网
-cargo test -- --ignored    # 真实 RPC 集成测试（需外网）
 cargo clippy --all-targets
 
 # 前端
 npm run build              # vue-tsc 类型检查 + vite 构建
 ```
 
-本仓库在 2026-12-01 的实际执行结果（不是"应该能过"）：
+真实 RPC 的集成测试需要外网，默认忽略：
 
-| 命令 | 结果 |
-| --- | --- |
-| `cargo fmt --check` | 通过 |
-| `cargo check --all-targets` | 通过，0 warning |
-| `cargo test` | **36 passed / 0 failed / 1 ignored** |
-| `cargo test -- --ignored` | 通过：真实公共 RPC 返回 chain_id=1、最新区块 > 0（无需 API Key） |
-| `cargo clippy --all-targets` | 0 warning |
-| `npm run build` | 通过：`vue-tsc` 无类型错误，产物 90 kB JS / 7 kB CSS |
-| `npm run tauri dev` | 窗口启动、Vite 1420 返回 200、进程常驻无 panic |
-
-未验证项（诚实说明）：受当前环境限制无法截图，因此**界面渲染效果未经人眼确认**；
-建议第一次运行时自行看一眼总览页与事件推送。
-
-## 5. 目录结构
-
-```
-chainscope/
-├── src/                      # Vue 3 前端
-│   ├── components/           # StatCard / EventRow / SourceBadge / EmptyState
-│   ├── pages/                # 总览 / 地址 / 事件 / 设置
-│   ├── services/api.ts       # 唯一直接调用 Tauri IPC 的地方
-│   ├── stores/appStore.ts    # 极简响应式状态 + action
-│   ├── types/                # 与 Rust 模型一一对应
-│   ├── utils/format.ts
-│   └── styles/theme.css
-├── src-tauri/
-│   ├── src/
-│   │   ├── lib.rs            # Builder、命令注册、状态注入
-│   │   ├── state.rs          # AppState：锁与后台任务句柄
-│   │   ├── commands/         # IPC 入口（只做校验 + 转发）
-│   │   ├── services/watch.rs # 轮询、幂等入库、事件推送
-│   │   ├── chain/            # ChainSource trait + Mock + RPC
-│   │   ├── storage/          # R0 内存仓库（R1 换 SQLx）
-│   │   ├── models/           # 领域模型
-│   │   └── errors/           # AppError + 面向用户的错误文案
-│   └── Cargo.toml
-├── docs/
-│   ├── architecture.md
-│   ├── data-model.md
-│   └── decisions/
-└── AGENTS.md
+```bash
+cd src-tauri && cargo test -- --ignored
 ```
 
-## 6. 当前能力与明确的边界
+## 数据与隐私
 
-已实现：
+- 应用不联网上传任何数据，事件与地址仅保存在本机。
+- 不读取、不生成、不存储私钥；不发起签名与交易。
+- RPC 地址仅用于出站请求，不会被记录到日志。
 
-- Tauri 2 + Vue 3 + Rust 骨架，`invoke` 双向打通；
-- 地址增删改查（内存）、唯一约束、地址格式校验；
-- Mock / Live 数据源切换；Live 用 JSON-RPC 读 `eth_chainId` / `eth_blockNumber` / `eth_getLogs`；
-- 轮询监听：区块游标推进、按跨度截断、幂等入库、事件实时推送到前端；
-- 总览统计、事件列表与筛选、连接探测与错误提示。
+## 已知限制
 
-**未实现（不要当成已完成）**：
+- 事件与配置保存在内存中，重启后清空。
+- 当前为轮询采集，尚未使用 WebSocket 订阅。
+- 单网络监听，尚未支持多链并行。
+- 事件金额以 `u128` 解析，超出该范围的极值会被截断。
 
-- SQLite 持久化（重启后数据丢失）——R1；
-- WebSocket 订阅、断线重连与历史补偿——R3 / R4；
-- 区块重组处理、确认数策略——R4；
-- 桌面通知、安装包与打包验证——R5 / R6；
-- ENS 解析、EIP-55 校验和、多链同时监听。
+## 许可
 
-## 7. 路线图
-
-| 阶段 | 目标 | 状态 |
-| --- | --- | --- |
-| R0 | Tauri + Vue + Rust 骨架可运行 | ✅ |
-| R1 | SQLite 持久化 + 地址 CRUD | 待做 |
-| R2 | Alloy Provider 接入（替换 reqwest 直连） | 待做 |
-| R3 | 事件订阅 | 待做 |
-| R4 | 断线补偿、幂等、reorg 策略 | 待做 |
-| R5 | 交易列表、详情、桌面通知 | 待做 |
-| R6 | 日志、配置、打包、故障测试 | 待做 |
+尚未选择开源许可证。

@@ -39,7 +39,7 @@ void refreshAddresses();
       <div>
         <h1 class="page-title">地址监控</h1>
         <p class="page-desc">
-          只读监控：不导入私钥、不签名、不发交易。同一 chain_id 下地址唯一。
+          只读监控，不持有资产、不签名、不发送交易。同一网络下地址不可重复添加。
         </p>
       </div>
     </div>
@@ -72,9 +72,6 @@ void refreshAddresses();
 
       <div v-if="formError" class="alert alert-error" style="margin: 12px 0 0">
         {{ formError }}
-      </div>
-      <div class="panel-hint" style="margin-top: 10px">
-        校验在 Rust 侧 `normalize_address` 完成（长度、hex、零地址），前端不做重复实现。
       </div>
     </div>
 

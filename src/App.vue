@@ -51,7 +51,7 @@ onUnmounted(() => {
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-title">◈ ChainScope</div>
-        <div class="brand-sub">EVM Monitor · R0</div>
+        <div class="brand-sub">EVM Monitor</div>
       </div>
 
       <nav class="nav">

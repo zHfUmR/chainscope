@@ -32,3 +32,4 @@ src-tauri/gen/schemas/
 .env
 .env.local
 .cargo-home/
+.tmp/

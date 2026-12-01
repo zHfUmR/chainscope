@@ -68,7 +68,7 @@ async function probe(): Promise<void> {
         <h1 class="page-title">网络设置</h1>
         <p class="page-desc">
           Live 模式只需要一个 HTTP RPC 端点，<strong>不需要注册账号、不需要 API Key、不需要钱包</strong>。
-          预置端点均为公共节点，有限流，仅适合开发验证。
+          预置端点均为公共节点，存在速率限制。
         </p>
       </div>
     </div>
@@ -94,7 +94,7 @@ async function probe(): Promise<void> {
             <span class="tag tag-mock">离线</span>
           </div>
           <p class="panel-hint" style="margin: 6px 0 0">
-            由 Rust 本地生成，结构与真实日志一致。断网、无账号、CI 环境都能跑，适合演示与单元测试。
+            本地生成与真实日志同构的事件，断网可用，适合演示与回归测试。
           </p>
         </div>
 
@@ -112,7 +112,7 @@ async function probe(): Promise<void> {
             <span class="tag tag-live">真实 RPC</span>
           </div>
           <p class="panel-hint" style="margin: 6px 0 0">
-            通过 JSON-RPC 读取真实区块与日志。R0 用 reqwest 直连，R2 会替换为 Alloy Provider。
+            通过 HTTPS 直连 JSON-RPC 节点，读取真实区块与事件日志。
           </p>
         </div>
       </div>
@@ -171,21 +171,21 @@ async function probe(): Promise<void> {
     <div class="panel">
       <div class="panel-header">
         <div class="panel-title">采样参数</div>
-        <span class="panel-hint">R0 为只读展示，暂不支持在 UI 修改</span>
+        <span class="panel-hint">当前会话配置</span>
       </div>
       <table class="table">
         <tbody>
           <tr>
             <td class="muted">轮询间隔</td>
-            <td>{{ state.snapshot?.settings.pollIntervalMs ?? "—" }} ms（公共节点建议 ≥ 2000 ms）</td>
+            <td>{{ state.snapshot?.settings.pollIntervalMs ?? "—" }} ms</td>
           </tr>
           <tr>
             <td class="muted">单轮区块跨度</td>
-            <td>{{ state.snapshot?.settings.maxBlockSpan ?? "—" }} 块（过大时节点会拒绝 eth_getLogs）</td>
+            <td>{{ state.snapshot?.settings.maxBlockSpan ?? "—" }} 块 / 轮</td>
           </tr>
           <tr>
             <td class="muted">确认数阈值</td>
-            <td>{{ state.snapshot?.settings.confirmations ?? "—" }}（仅展示，reorg 处理在 R4）</td>
+            <td>{{ state.snapshot?.settings.confirmations }} 块</td>
           </tr>
         </tbody>
       </table>

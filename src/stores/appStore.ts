@@ -28,6 +28,39 @@ export const state = reactive<AppStore>({
   busy: false,
 });
 
+/**
+ * 首页趋势图的数据缓冲。
+ *
+ * 前端自己维护一个定长环形缓冲，而不是让 Rust 每次算完再传：
+ * 图表只需要「最近 N 次采样的结果」，历史点留在前端即可，
+ * 后端因此不用关心展示窗口，也避免每帧多一次 IPC 往返。
+ */
+export interface MetricsState {
+  /** 每分钟事件数采样序列，每 3s 一个点。 */
+  rate: number[];
+  /** 最新区块高度序列。 */
+  block: number[];
+}
+
+const METRIC_CAP = 60;
+const RATE_WINDOW_MS = 60_000;
+
+export const metrics = reactive<MetricsState>({ rate: [], block: [] });
+
+/** 采样一次：速率按"最近 60 秒内的事件数"计算，区块取最新高度。 */
+export function sampleMetrics(): void {
+  const now = Date.now();
+  const rate = state.events.filter((event) => now - event.occurredAt <= RATE_WINDOW_MS).length;
+  metrics.rate.push(rate);
+  if (metrics.rate.length > METRIC_CAP) metrics.rate.shift();
+
+  const block = state.snapshot?.stats.latestBlock;
+  if (block !== null && block !== undefined) {
+    metrics.block.push(block);
+    if (metrics.block.length > METRIC_CAP) metrics.block.shift();
+  }
+}
+
 const NOT_IN_TAURI =
   "当前页面不在 Tauri 窗口中运行，无法调用 Rust 命令。请用 `npm run tauri dev` 启动桌面应用。";
 
@@ -40,6 +73,7 @@ export async function refreshSnapshot(): Promise<void> {
   try {
     state.snapshot = await api.getSnapshot();
     state.error = null;
+    sampleMetrics();
   } catch (error) {
     state.error = toErrorMessage(error);
   } finally {
@@ -67,6 +101,7 @@ export async function refreshEvents(limit = 100): Promise<void> {
 
 export async function refreshAll(): Promise<void> {
   await Promise.all([refreshSnapshot(), refreshAddresses(), refreshEvents()]);
+  sampleMetrics();
 }
 
 /** 实时事件：按幂等键去重后再插到最前面，和 Rust 侧的入库语义保持一致。 */
