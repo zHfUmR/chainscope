@@ -1,0 +1,39 @@
+[package]
+name = "chainscope"
+version = "0.1.0"
+description = "ChainScope - EVM 链上地址与事件监控桌面工具"
+authors = ["zhaihongfei"]
+edition = "2024"
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "chainscope_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# R0：真实 RPC 用最小实现验证 HTTP JSON-RPC 链路，R2 再替换为 Alloy Provider。
+# 详见 docs/decisions/0001-r0-use-raw-jsonrpc.md
+reqwest = { version = "0.12", default-features = false, features = [
+  "json",
+  "rustls-tls",
+] }
+tokio = { version = "1", features = ["time", "sync", "macros", "rt"] }
+thiserror = "2"
+async-trait = "0.1"
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
