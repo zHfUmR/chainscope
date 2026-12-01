@@ -120,13 +120,17 @@ impl MockSource {
     fn make_log(&self, watched: &str, block: u64) -> RawLog {
         let mut state = self.stream(block, watched);
         let roll = Self::next(&mut state) % 100;
-        let (contract, _decimals) = TOKENS[(Self::next(&mut state) % TOKENS.len() as u64) as usize];
+        let (contract, decimals) = TOKENS[(Self::next(&mut state) % TOKENS.len() as u64) as usize];
         let counterparty =
             COUNTERPARTIES[(Self::next(&mut state) % COUNTERPARTIES.len() as u64) as usize];
         let tx_hash = format!("0x{}", Self::hex(&mut state, 32));
         let log_index = (Self::next(&mut state) % 200) as u32;
-        // +1 避免生成 0 值事件，界面上「0 WETH」看起来像解析失败
-        let value = 10u128.pow(6) * (Self::next(&mut state) % 49_999 + 1) as u128;
+        // 金额必须按代币精度生成：USDC 是 6 位（1~20000），WETH 是 18 位（0.1~5.0）。
+        // 若统一按 1e6 生成，18 位代币会显示成 "0 WETH"，看起来像解析失败。
+        let value = match decimals {
+            18 => 10u128.pow(17) * (Self::next(&mut state) % 50 + 1) as u128,
+            _ => 10u128.pow(decimals) * (Self::next(&mut state) % 20_000 + 1) as u128,
+        };
 
         let (topics, data) = if roll < 70 {
             // 一半转入、一半转出，让 UI 的方向标签有内容。

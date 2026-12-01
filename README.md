@@ -33,6 +33,12 @@ ChainScope 是一个本地运行的 EVM 链上监控工具。它不做钱包、�
 - **本地执行** — 所有数据只在本机内存中流转，不上传、不注册、不采集。
 - **只读边界** — 不生成或存储私钥，不构造交易，代码中不存在签名路径。
 
+## 界面
+
+![ChainScope 总览页](docs/assets/overview.png)
+
+<sub>总览页：事件速率、区块高度与最近事件。图为本地模拟数据源，用于离线演示。</sub>
+
 ## 快速开始
 
 前置：Rust toolchain、Node.js 18+、macOS 需 Xcode Command Line Tools。
@@ -108,7 +114,7 @@ chainscope/
 │   ├── chain/  commands/  services/
 │   ├── storage/  models/  errors/
 │   └── state.rs
-├── docs/                     # 架构、数据模型、决策记录
+├── docs/                     # 架构、数据模型、路线图、决策记录
 └── AGENTS.md                 # 协作约定
 ```
 
@@ -137,6 +143,20 @@ cd src-tauri && cargo test -- --ignored
 - 应用不联网上传任何数据，事件与地址仅保存在本机。
 - 不读取、不生成、不存储私钥；不发起签名与交易。
 - RPC 地址仅用于出站请求，不会被记录到日志。
+
+## 路线图
+
+| 阶段 | 内容 | 状态 |
+| --- | --- | --- |
+| Phase 0 | 骨架：IPC、双数据源、事件入库、趋势图 | 已完成 |
+| Phase 1 | 本地持久化：SQLite、迁移、重启恢复 | 计划中 |
+| Phase 2 | Alloy 接入：类型化地址与 `U256`、ABI 解码 | 计划中 |
+| Phase 3 | 订阅、断线补偿、区块重组处理 | 计划中 |
+| Phase 4 | 规则与桌面通知 | 计划中 |
+| Phase 5 | 签名、安装包、自动更新、CI | 计划中 |
+| Phase 6 | 多链与可观测性 | 待评估 |
+
+每个阶段的交付物、验收方式与风险见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 已知限制
 

@@ -108,10 +108,17 @@ impl ChainEvent {
             EventKind::ContractEvent => None,
         };
 
-        let direction = match (&from, &to) {
-            (_, Some(to)) if to.eq_ignore_ascii_case(matched_address) => Direction::Incoming,
-            (Some(from), _) if from.eq_ignore_ascii_case(matched_address) => Direction::Outgoing,
-            _ => Direction::Related,
+        // 授权不是资金流：标成「相关」，否则列表里会出现"转出"但对方并未收到代币的歧义。
+        let direction = if kind == EventKind::Approval {
+            Direction::Related
+        } else {
+            match (&from, &to) {
+                (_, Some(to)) if to.eq_ignore_ascii_case(matched_address) => Direction::Incoming,
+                (Some(from), _) if from.eq_ignore_ascii_case(matched_address) => {
+                    Direction::Outgoing
+                }
+                _ => Direction::Related,
+            }
         };
 
         ChainEvent {
@@ -253,6 +260,21 @@ mod tests {
         );
         let ev = ChainEvent::from_raw_log(&raw, 1, watched, 0, DataSource::Mock, 0);
         assert_eq!(ev.direction, Direction::Outgoing);
+    }
+
+    #[test]
+    fn approval_is_related_not_incoming_or_outgoing() {
+        let watched = "0x43f3c2464359f30025fa0374a0f080a7e24aafa8";
+        let mut raw = transfer_log(
+            "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+            watched,
+            "0x0efef17d2a24a41bfd2b491208dbc93b39339364",
+            "0x1",
+        );
+        raw.topics[0] = APPROVAL_TOPIC.to_string();
+        let event = ChainEvent::from_raw_log(&raw, 1, watched, 0, DataSource::Mock, 0);
+        assert_eq!(event.kind, EventKind::Approval);
+        assert_eq!(event.direction, Direction::Related);
     }
 
     #[test]
