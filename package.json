@@ -21,5 +21,6 @@
     "vue-tsc": "^3.3.5",
     "@tauri-apps/cli": "^2"
   },
-  "description": "ChainScope - EVM 链上地址与事件监控（Tauri + Vue 3 + Rust）"
+  "description": "ChainScope - EVM 链上地址与事件监控（Tauri + Vue 3 + Rust）",
+  "license": "MIT OR Apache-2.0"
 }

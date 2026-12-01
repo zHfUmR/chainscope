@@ -16,6 +16,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-1f2432)](#)
 [![Status](https://img.shields.io/badge/status-alpha-ffbd75)](#)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#许可)
 
 </div>
 
@@ -144,6 +145,16 @@ cd src-tauri && cargo test -- --ignored
 - 不读取、不生成、不存储私钥；不发起签名与交易。
 - RPC 地址仅用于出站请求，不会被记录到日志。
 
+## 使用边界
+
+ChainScope 是只读的链上数据浏览工具，请在这样的前提下使用：
+
+- **只读** — 不生成或存储私钥，不签名，不发送交易，不托管任何资产。
+- **不构成投资建议** — 界面中的数据、趋势与统计只反映已发生的链上事件，不构成任何投资、财务或法律建议。
+- **不提供交易功能** — 不做交易撮合、兑换、跟单、抢跑，也不推送买卖信号。
+- **遵守 RPC 服务商条款** — 公共节点存在速率限制与使用约束；大用量或商业使用请改用自建节点或已获授权的服务。
+- **尊重隐私** — 链上地址是假名标识，请勿将其与自然人身份关联，或用于跟踪、骚扰他人。
+
 ## 路线图
 
 | 阶段 | 内容 | 状态 |
@@ -167,4 +178,9 @@ cd src-tauri && cargo test -- --ignored
 
 ## 许可
 
-尚未选择开源许可证。
+本项目采用双许可，任选其一：
+
+- [MIT License](LICENSE-MIT)
+- [Apache License 2.0](LICENSE-APACHE)
+
+除非你另有明确说明，否则按 Apache-2.0 提交的任何贡献都将同时按上述双许可授权。

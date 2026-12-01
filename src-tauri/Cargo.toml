@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "ChainScope - EVM 链上地址与事件监控桌面工具"
 authors = ["zhaihongfei"]
 edition = "2024"
+license = "MIT OR Apache-2.0"
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
