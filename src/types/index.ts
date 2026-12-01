@@ -20,6 +20,7 @@ export interface Settings {
   pollIntervalMs: number;
   maxBlockSpan: number;
   confirmations: number;
+  initialLookback: number;
 }
 
 export interface ChainPreset {

@@ -549,6 +549,11 @@ h4 {
 
 
 /* ---------- 链徽标 ---------- */
+.chip-on {
+  border-color: #2f5540;
+  color: #b9e6cf;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -582,6 +587,15 @@ h4 {
   color: var(--muted-2);
   margin-left: 4px;
   -webkit-text-fill-color: var(--muted-2);
+}
+
+.block-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  color: #dce8ff;
+  margin-bottom: 6px;
 }
 
 .block-chart {

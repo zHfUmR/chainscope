@@ -84,6 +84,7 @@ pub async fn set_data_source(
         Settings::validate_rpc(url).map_err(AppError::Rpc)?;
     }
 
+    let previous = app_state.settings();
     let was_running = app_state.running();
     if was_running {
         watch::stop(&app_state).await?;
@@ -104,6 +105,12 @@ pub async fn set_data_source(
             }
         }
     });
+
+    // 数据源或网络变了，旧的事件与游标就不再成立：清掉，避免 Mock 与真实链的数据混在同一张列表里。
+    let current = app_state.settings();
+    if current.source != previous.source || current.chain_id != previous.chain_id {
+        app_state.store_mut().clear_runtime_state();
+    }
 
     if was_running {
         watch::spawn(app, app_state.clone())?;

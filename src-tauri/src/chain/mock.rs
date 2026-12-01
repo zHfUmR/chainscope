@@ -125,7 +125,8 @@ impl MockSource {
             COUNTERPARTIES[(Self::next(&mut state) % COUNTERPARTIES.len() as u64) as usize];
         let tx_hash = format!("0x{}", Self::hex(&mut state, 32));
         let log_index = (Self::next(&mut state) % 200) as u32;
-        let value = 10u128.pow(6) * (Self::next(&mut state) % 50_000) as u128;
+        // +1 避免生成 0 值事件，界面上「0 WETH」看起来像解析失败
+        let value = 10u128.pow(6) * (Self::next(&mut state) % 49_999 + 1) as u128;
 
         let (topics, data) = if roll < 70 {
             // 一半转入、一半转出，让 UI 的方向标签有内容。

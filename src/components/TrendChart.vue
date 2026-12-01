@@ -78,11 +78,13 @@ const geometry = computed(() => {
   const rawMax = Math.max(...values);
   const rawMin = Math.min(...values);
   // 上下各留 12% 余量，避免折线贴边；全等值时给一个假区间，画成水平线。
+  // 边界取整后再用于缩放，这样纵轴刻度是整数，不会出现 "1 / 1 / 0" 这种重复标签。
   const padding =
     rawMax === rawMin ? Math.max(1, Math.abs(rawMax) * 0.2) : (rawMax - rawMin) * 0.12;
-  const max = rawMax + padding;
-  const min = Math.max(0, rawMin - padding);
-  const span = max - min || 1;
+  let max = Math.ceil(rawMax + padding);
+  let min = Math.floor(Math.max(0, rawMin - padding));
+  if (max <= min) max = min + 1;
+  const span = max - min;
 
   const step = values.length > 1 ? innerW / (values.length - 1) : innerW;
   const coords = values.map((value, index) => ({
@@ -95,10 +97,13 @@ const geometry = computed(() => {
   const baseline = height - PAD_BOTTOM;
   const area = `${line} L ${coords[coords.length - 1].x.toFixed(2)} ${baseline} L ${coords[0].x.toFixed(2)} ${baseline} Z`;
 
-  const ticks = [max, (max + min) / 2, min].map((value) => ({
-    y: PAD_TOP + innerH - ((value - min) / span) * innerH,
-    text: props.formatAxis ? props.formatAxis(value) : String(Math.round(value)),
-  }));
+  // 小数值域下四舍五入可能得到相同文本，按文本去重，避免两条刻度写同一个数字。
+  const ticks = [max, (max + min) / 2, min]
+    .map((value) => ({
+      y: PAD_TOP + innerH - ((value - min) / span) * innerH,
+      text: props.formatAxis ? props.formatAxis(value) : String(Math.round(value)),
+    }))
+    .filter((tick, index, list) => list.findIndex((item) => item.text === tick.text) === index);
 
   return { coords, line, area, ticks, last: coords[coords.length - 1] };
 });

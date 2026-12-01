@@ -24,6 +24,8 @@ pub struct Settings {
     pub max_block_span: u64,
     /// 认为"已确认"所需的最小区块数。
     pub confirmations: u64,
+    /// 首次启动时回看的区块数，避免"启动即空窗"。
+    pub initial_lookback: u64,
 }
 
 impl Default for Settings {
@@ -36,6 +38,7 @@ impl Default for Settings {
             poll_interval_ms: 3_000,
             max_block_span: 20,
             confirmations: 12,
+            initial_lookback: 20,
         }
     }
 }

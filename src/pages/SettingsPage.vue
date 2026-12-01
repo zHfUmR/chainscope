@@ -184,6 +184,10 @@ async function probe(): Promise<void> {
             <td>{{ state.snapshot?.settings.maxBlockSpan ?? "—" }} 块 / 轮</td>
           </tr>
           <tr>
+            <td class="muted">首次回看</td>
+            <td>{{ state.snapshot?.settings.initialLookback ?? "—" }} 块（启动监听时补查的历史范围）</td>
+          </tr>
+          <tr>
             <td class="muted">确认数阈值</td>
             <td>{{ state.snapshot?.settings.confirmations }} 块</td>
           </tr>

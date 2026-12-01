@@ -64,10 +64,11 @@ function formatRateTip(value: number): string {
       <div>
         <div class="row" style="gap: 10px">
           <h1 class="page-title">总览</h1>
-          <span class="chip">
+          <span class="chip" :class="running ? 'chip-on' : ''">
             <span class="dot" :class="running ? 'dot-on' : 'dot-off'" />
-            {{ snapshot.settings.chainName }} · {{ snapshot.settings.chainId }}
+            {{ running ? "监听中" : "已停止" }}
           </span>
+          <span class="chip">{{ snapshot.settings.chainName }} · {{ snapshot.settings.chainId }}</span>
         </div>
         <p class="page-desc">地址监听、事件流与网络状态一览</p>
       </div>
@@ -134,8 +135,10 @@ function formatRateTip(value: number): string {
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">区块高度</div>
-          <span class="panel-hint">{{ formatBlock(stats.latestBlock) }}</span>
+          <span class="panel-hint">最近 {{ blockPoints.length }} 次采样</span>
         </div>
+
+        <div class="block-value">{{ formatBlock(stats.latestBlock) }}</div>
 
         <div v-if="blockPoints.length" class="block-chart">
           <TrendChart :points="blockPoints" :height="76" color="#78a9ff" compact />

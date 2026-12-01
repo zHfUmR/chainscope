@@ -65,7 +65,11 @@ pub async fn poll_once(
         let guard = store.read().unwrap_or_else(|p| p.into_inner());
         guard.cursor(chain_id)
     };
-    let start = cursor.map(|c| c.saturating_add(1)).unwrap_or(head);
+    // 首次启动（没有游标）时回看少量区块：否则 Live 模式要等到下一个事件才会出数据，
+    // 界面会长时间空着。回看范围随后仍受 max_block_span 限制。
+    let start = cursor
+        .map(|c| c.saturating_add(1))
+        .unwrap_or_else(|| head.saturating_sub(settings.initial_lookback));
     if start > head {
         return Ok(Vec::new());
     }
@@ -203,11 +207,19 @@ mod tests {
         RwLock::new(store)
     }
 
+    /// 关闭首次回看，让"从头部开始"的语义可被单独断言。
+    fn settings_without_lookback() -> Settings {
+        Settings {
+            initial_lookback: 0,
+            ..Settings::default()
+        }
+    }
+
     #[tokio::test]
     async fn polls_from_head_then_advances_cursor() {
         let store = seeded_store();
         let source = MockSource::new(1);
-        let settings = Settings::default();
+        let settings = settings_without_lookback();
 
         let first = poll_once(&source, &store, &settings).await.unwrap();
         assert_eq!(first.len(), 1, "首轮应处理当前头部区块");
@@ -224,7 +236,7 @@ mod tests {
     async fn replays_do_not_duplicate_events() {
         let store = seeded_store();
         let source = MockSource::new(1);
-        let settings = Settings::default();
+        let settings = settings_without_lookback();
 
         let first = poll_once(&source, &store, &settings).await.unwrap();
         assert_eq!(first.len(), 1);
@@ -249,6 +261,23 @@ mod tests {
         let events = poll_once(&source, &store, &settings).await.unwrap();
         assert!(events.is_empty());
         assert!(store.read().unwrap().cursor(1).is_none());
+    }
+
+    #[tokio::test]
+    async fn first_poll_backfills_initial_lookback() {
+        let store = seeded_store();
+        let source = MockSource::new(1);
+        let settings = Settings {
+            initial_lookback: 20,
+            max_block_span: 20,
+            ..Settings::default()
+        };
+
+        let events = poll_once(&source, &store, &settings).await.unwrap();
+        assert_eq!(events.len(), 20, "首次启动应回看 20 个区块");
+        let head = store.read().unwrap().head(1).unwrap();
+        let cursor = store.read().unwrap().cursor(1).unwrap();
+        assert!(cursor < head, "回看范围不应越过当前头部");
     }
 
     #[tokio::test]

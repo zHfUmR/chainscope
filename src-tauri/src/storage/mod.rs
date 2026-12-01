@@ -104,6 +104,17 @@ impl InMemoryStore {
         true
     }
 
+    /// 清空运行时数据（事件、去重集合、游标、区块头）。
+    ///
+    /// 切换数据源或网络时必须调用：Mock 的区块号与真实链完全不在一个量级，
+    /// 混在一起会让「链上实时」标签下出现假数据，也会让游标失去意义。
+    pub fn clear_runtime_state(&mut self) {
+        self.events.clear();
+        self.seen.clear();
+        self.cursors.clear();
+        self.heads.clear();
+    }
+
     pub fn recent_events(&self, limit: usize) -> Vec<ChainEvent> {
         self.events.iter().rev().take(limit).cloned().collect()
     }
@@ -217,6 +228,25 @@ mod tests {
             store.remove_address(42).unwrap_err(),
             AppError::AddressNotFound(42)
         ));
+    }
+
+    #[test]
+    fn clear_runtime_state_drops_events_and_cursors_only() {
+        let mut store = InMemoryStore::default();
+        store
+            .add_address(1, "0x43f3c2464359f30025fa0374a0f080a7e24aafa8", "a")
+            .unwrap();
+        store.insert_event(event("a"));
+        store.set_cursor(1, 100);
+        store.set_head(1, 120);
+
+        store.clear_runtime_state();
+
+        assert_eq!(store.total_events(), 0);
+        assert!(store.cursor(1).is_none());
+        assert!(store.head(1).is_none());
+        // 监控地址属于用户配置，不应被一起清掉
+        assert_eq!(store.addresses().len(), 1);
     }
 
     #[test]
